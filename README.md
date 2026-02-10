@@ -1,4 +1,4 @@
-Live-Demo: https://jungjustin.github.io/gewerkschaft-radar/
+Live-Demo: gewerkschaft-radar.xo.je
 
 # Gewerkschaft Radar
 
