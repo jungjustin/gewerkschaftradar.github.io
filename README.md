@@ -1,4 +1,4 @@
-Live-Demo: gewerkschaft-radar.xo.je
+Live-Demo: https://gewerkschaft-radar.xo.je/
 
 # Gewerkschaft Radar
 
