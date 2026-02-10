@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gewerkschaft Radar</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Google Fonts for modern typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+    <!-- Material Icons -->
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+</head>
+
+<body>
+
+    <header class="app-header">
+        <div class="logo-container">
+            <span class="material-icons-round logo-icon">radar</span>
+            <h1>Gewerkschaft Radar</h1>
+        </div>
+        <button id="theme-toggle" class="icon-button" aria-label="Design ändern">
+            <span class="material-icons-round">brightness_6</span>
+        </button>
+    </header>
+
+    <nav class="app-nav">
+        <button class="nav-item active" data-feed="news" onclick="switchTab('news')">
+            <span class="material-icons-round">article</span>
+            <span>News</span>
+        </button>
+        <button class="nav-item" data-feed="presse" onclick="switchTab('presse')">
+            <span class="material-icons-round">campaign</span>
+            <span>Presse</span>
+        </button>
+        <button class="nav-item" data-feed="tarif" onclick="switchTab('tarif')">
+            <span class="material-icons-round">trending_up</span>
+            <span>Tarif</span>
+        </button>
+        <button class="nav-item" data-feed="settings" onclick="switchTab('settings')">
+            <span class="material-icons-round">settings</span>
+            <span>Optionen</span>
+        </button>
+    </nav>
+
+    <main id="content" class="content-area">
+        <!-- Content will be injected here -->
+        <div class="loading-spinner"></div>
+    </main>
+
+    <div id="pagination" class="pagination-container"></div>
+
+    <!-- Detail View Overlay -->
+    <div id="detail-view" class="detail-view">
+        <header class="detail-header">
+            <button class="icon-button close-detail" aria-label="Schließen">
+                <span class="material-icons-round">close</span>
+            </button>
+            <span class="detail-header-title">Artikel</span>
+            <button class="icon-button share-detail" aria-label="Teilen">
+                <span class="material-icons-round">share</span>
+            </button>
+        </header>
+        <div class="detail-content">
+            <!-- Dynamic Content -->
+        </div>
+    </div>
+
+    <!-- Consent Modal -->
+    <div id="consent-modal" class="consent-modal">
+        <div class="consent-content">
+            <span class="material-icons-round consent-icon">cookie</span>
+            <h2>Datenschutz & Dienste</h2>
+            <p>
+                Diese App nutzt den lokalen Speicher (Local Storage) zum Speichern Ihrer Design-Einstellungen
+                und lädt Schriftarten von Google Fonts sowie Nachrichten von dgb.de.
+            </p>
+            <div class="consent-actions">
+                <button id="accept-consent" class="consent-btn primary">Einverstanden</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Template for settings page -->
+    <template id="settings-template">
+        <div class="settings-page">
+            <h2>Einstellungen</h2>
+
+            <div class="setting-group">
+                <h3>Erscheinungsbild</h3>
+                <div class="theme-options">
+                    <label class="theme-option">
+                        <input type="radio" name="theme" value="light" onchange="setTheme('light')">
+                        <span class="theme-preview light"></span>
+                        Hell
+                    </label>
+                    <label class="theme-option">
+                        <input type="radio" name="theme" value="dark" onchange="setTheme('dark')">
+                        <span class="theme-preview dark"></span>
+                        Dunkel
+                    </label>
+                    <label class="theme-option">
+                        <input type="radio" name="theme" value="accessible" onchange="setTheme('accessible')">
+                        <span class="theme-preview accessible"></span>
+                        Barrierefrei
+                    </label>
+                </div>
+            </div>
+
+            <div class="setting-group">
+                <h3>Über die App</h3>
+                <p>Gewerkschaft Radar v1.0</p>
+                <p>Nachrichtenquellen: DGB</p>
+                <p>Entwickler: Justin Jung</p>
+            </div>
+        </div>
+    </template>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
