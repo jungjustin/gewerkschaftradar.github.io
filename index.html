@@ -6,6 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gewerkschaft Radar</title>
     <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon-192.png">
     <!-- Google Fonts for modern typography -->
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
     <!-- Material Icons -->
@@ -36,6 +38,10 @@
         <button class="nav-item" data-feed="tarif" onclick="switchTab('tarif')">
             <span class="material-icons-round">trending_up</span>
             <span>Tarif</span>
+        </button>
+        <button class="nav-item" data-feed="search" onclick="switchTab('search')">
+            <span class="material-icons-round">search</span>
+            <span>Suchen</span>
         </button>
         <button class="nav-item" data-feed="settings" onclick="switchTab('settings')">
             <span class="material-icons-round">settings</span>
@@ -109,9 +115,13 @@
 
             <div class="setting-group">
                 <h3>Über die App</h3>
-                <p>Gewerkschaft Radar v1.0</p>
+                <p>Gewerkschaft Radar v1.1</p>
                 <p>Nachrichtenquellen: DGB</p>
                 <p>Entwickler: Justin Jung</p>
+                <button id="install-btn" class="consent-btn primary"
+                    style="display:none; margin-top: 15px; width: 100%;">
+                    App installieren
+                </button>
             </div>
         </div>
     </template>

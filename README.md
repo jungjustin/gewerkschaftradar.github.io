@@ -1,5 +1,3 @@
-Live-Demo: https://gewerkschaft-radar.xo.je/
-
 # Gewerkschaft Radar
 
 Gewerkschaft Radar ist eine moderne, responsive Web-App, die aktuelle Nachrichten, Pressemitteilungen und Tarif-Updates des DGB (Deutscher Gewerkschaftsbund) bündelt.
