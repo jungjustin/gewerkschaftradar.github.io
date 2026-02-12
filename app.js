@@ -1,13 +1,34 @@
 /* app.js */
 document.addEventListener('DOMContentLoaded', () => {
+    // Splash Screen Logic
+    setTimeout(() => {
+        const splash = document.getElementById('splash-screen');
+        if (splash) {
+            splash.classList.add('fade-out');
+            setTimeout(() => {
+                splash.style.display = 'none';
+            }, 500); // Wait for transition to finish
+        }
+    }, 2000); // 2 seconds delay
+
     initTheme();
 
     // Default to 'news' tab
+    // Load favorites from storage
+    loadFavorites();
     switchTab('news');
 
     // Detail view close button
     document.querySelector('.close-detail').addEventListener('click', closeDetail);
     document.querySelector('.share-detail').addEventListener('click', shareArticle);
+    document.querySelector('.detail-header').addEventListener('click', (e) => {
+        if (e.target.closest('.favorite-btn')) {
+            const btn = e.target.closest('.favorite-btn');
+            // We need theitem object here. Ideally passed or stored.
+            // Simplified: we will store currentDetailItem when opening.
+            if (currentDetailItem) toggleFavorite(currentDetailItem, btn);
+        }
+    });
 
     // Consent Logic
     checkConsent();
@@ -57,6 +78,54 @@ function giveConsent() {
 
 
 /* --- Theme Management --- */
+/* --- Favorites Management --- */
+let favorites = [];
+let currentDetailItem = null;
+
+function loadFavorites() {
+    const stored = localStorage.getItem('favorites');
+    if (stored) {
+        favorites = JSON.parse(stored);
+    }
+}
+
+function saveFavorites() {
+    localStorage.setItem('favorites', JSON.stringify(favorites));
+}
+
+function isFavorite(item) {
+    return favorites.some(fav => fav.link === item.link);
+}
+
+function toggleFavorite(item, btnElement) {
+    // If we are in favorites tab and remove an item, should we remove it from view immediately?
+    // "remove it from view immediately" is better UX for " Favorites" tab.
+    // For other tabs, just toggle icon.
+
+    const index = favorites.findIndex(fav => fav.link === item.link);
+    if (index === -1) {
+        // Add
+        favorites.push(item);
+        if (btnElement) {
+            btnElement.classList.add('active');
+            btnElement.querySelector('span').textContent = 'favorite'; // Filled heart
+        }
+    } else {
+        // Remove
+        favorites.splice(index, 1);
+        if (btnElement) {
+            btnElement.classList.remove('active');
+            btnElement.querySelector('span').textContent = 'favorite_border'; // Outline heart
+        }
+    }
+    saveFavorites();
+
+    // If we are in favorites tab, re-render
+    if (currentTab === 'favorites') {
+        renderPage(1); // Re-render current page of favorites
+    }
+}
+
 function initTheme() {
     const savedTheme = localStorage.getItem('theme') || 'light';
     setTheme(savedTheme);
@@ -74,6 +143,7 @@ function setTheme(themeName) {
         } else if (themeName === 'light') {
             toggleBtn.textContent = 'dark_mode';
         } else {
+            // accessible-light or accessible-dark
             toggleBtn.textContent = 'accessibility';
         }
     }
@@ -85,7 +155,19 @@ function setTheme(themeName) {
 
 document.getElementById('theme-toggle').addEventListener('click', () => {
     const currentTheme = localStorage.getItem('theme') || 'light';
-    const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+    let newTheme;
+
+    // Cycle: Light -> Dark -> Acc-Light -> Acc-Dark -> Light
+    if (currentTheme === 'light') {
+        newTheme = 'dark';
+    } else if (currentTheme === 'dark') {
+        newTheme = 'accessible-light';
+    } else if (currentTheme === 'accessible-light') {
+        newTheme = 'accessible-dark';
+    } else {
+        newTheme = 'light';
+    }
+
     setTheme(newTheme);
 });
 
@@ -125,6 +207,11 @@ function switchTab(tabName) {
         renderSettings(contentDiv);
     } else if (tabName === 'search') {
         renderSearch(contentDiv);
+    } else if (tabName === 'favorites') {
+        allItems = favorites;
+        // Search in favorites? "allItems" is now favorites.
+        // Pagination will work on "allItems".
+        renderPage(1);
     } else {
         contentDiv.innerHTML = '<div class="loading-spinner"></div>';
         fetchFeed(feeds[tabName]);
@@ -303,9 +390,15 @@ function renderPage(page) {
     const paginationDiv = document.getElementById('pagination');
 
     if (allItems.length === 0) {
-        contentDiv.innerHTML = '<p style="text-align:center; padding:20px;">Keine Nachrichten gefunden.</p>';
-        paginationDiv.innerHTML = '';
-        return;
+        if (allItems.length === 0) {
+            if (currentTab === 'favorites') {
+                contentDiv.innerHTML = '<p style="text-align:center; padding:20px;">Noch keine Favoriten gespeichert.</p>';
+            } else {
+                contentDiv.innerHTML = '<p style="text-align:center; padding:20px;">Keine Nachrichten gefunden.</p>';
+            }
+            paginationDiv.innerHTML = '';
+            return;
+        }
     }
 
     const start = (page - 1) * itemsPerPage;
@@ -325,7 +418,9 @@ function renderPage(page) {
 
         const imageHtml = item.imageUrl ? `<img src="${item.imageUrl}" alt="" class="card-image" loading="lazy">` : '';
 
-        card.innerHTML = `
+        // Construct innerHTML
+        const cardInner = document.createElement('div');
+        cardInner.innerHTML = `
             ${imageHtml}
             <div class="card-content">
                 <span class="card-date">${item.pubDate}</span>
@@ -334,8 +429,21 @@ function renderPage(page) {
                 <span class="card-link">Weiterlesen &rarr;</span>
             </div>
         `;
+
+        const favBtn = document.createElement('button');
+        favBtn.className = `favorite-btn ${isFavorite(item) ? 'active' : ''}`;
+        favBtn.innerHTML = `<span class="material-icons-round">${isFavorite(item) ? 'favorite' : 'favorite_border'}</span>`;
+        favBtn.onclick = (e) => {
+            e.stopPropagation();
+            toggleFavorite(item, favBtn);
+        };
+
+        card.appendChild(cardInner);
+        card.appendChild(favBtn);
+
         list.appendChild(card);
     });
+
 
     contentDiv.innerHTML = '';
 
@@ -406,8 +514,25 @@ function renderPaginationControls() {
 
 /* --- Detail View --- */
 function showDetail(item) {
+    currentDetailItem = item;
     const detailView = document.getElementById('detail-view');
     const content = detailView.querySelector('.detail-content');
+
+    // Inject favorite button into header actions if not exists
+    const actionsContainer = detailView.querySelector('.detail-actions');
+    let favBtn = actionsContainer.querySelector('.favorite-btn');
+
+    if (!favBtn) {
+        favBtn = document.createElement('button');
+        favBtn.className = 'favorite-btn icon-button';
+        // Prepend to actions container (so it appears before Share)
+        actionsContainer.prepend(favBtn);
+    }
+
+    // Update State
+    const isFav = isFavorite(item);
+    favBtn.className = `favorite-btn icon-button ${isFav ? 'active' : ''}`;
+    favBtn.innerHTML = `<span class="material-icons-round">${isFav ? 'favorite' : 'favorite_border'}</span>`;
 
     // Prefer content:encoded, fallback to description
     let bodyContent = item.contentEncoded || item.description;
@@ -478,11 +603,30 @@ function renderSettings(container) {
 
     // Handle Install Button visibility in Settings
     const installBtn = container.querySelector('#install-btn');
-    if (deferredPrompt && installBtn) {
-        installBtn.style.display = 'block';
-        installBtn.addEventListener('click', () => {
-            installApp();
-            installBtn.style.display = 'none';
-        });
+
+    if (installBtn) {
+        // Check if already installed
+        const isStandalone = window.matchMedia('(display-mode: standalone)').matches;
+
+        if (isStandalone) {
+            installBtn.textContent = 'Bereits installiert';
+            installBtn.disabled = true;
+            installBtn.style.display = 'block';
+            installBtn.style.opacity = '0.6';
+        } else if (deferredPrompt) {
+            installBtn.style.display = 'block';
+            installBtn.disabled = false;
+            installBtn.textContent = 'App installieren';
+            installBtn.addEventListener('click', () => {
+                installApp();
+            });
+        } else {
+            // Not installable yet (or browser doesn't support it / requires HTTPS)
+            installBtn.style.display = 'block';
+            installBtn.disabled = true;
+            installBtn.textContent = 'Installation nicht verfügbar';
+            installBtn.style.opacity = '0.6';
+            installBtn.title = 'App muss über HTTPS laufen oder ist bereits installiert';
+        }
     }
 }

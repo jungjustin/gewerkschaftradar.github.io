@@ -24,7 +24,7 @@
     --shadow: 0 4px 6px rgba(0, 0, 0, 0.5);
 }
 
-[data-theme="accessible"] {
+[data-theme="accessible-light"] {
     --primary-color: #000000;
     --secondary-color: #000000;
     --bg-color: #FFFFFF;
@@ -34,6 +34,32 @@
     --border-color: #000000;
     --shadow: none;
     border: 2px solid black;
+}
+
+[data-theme="accessible-dark"] {
+    --primary-color: #FFFF00;
+    /* Yellow for high contrast */
+    --secondary-color: #FFFFFF;
+    --bg-color: #000000;
+    --card-bg: #000000;
+    --text-color: #FFFFFF;
+    --text-muted: #FFFF00;
+    --border-color: #FFFFFF;
+    --shadow: none;
+    border: 2px solid white;
+}
+
+/* Increase font size for accessible modes */
+[data-theme^="accessible"] body {
+    font-size: 1.2rem;
+    /* 20% larger */
+}
+
+[data-theme^="accessible"] h1,
+[data-theme^="accessible"] h2,
+[data-theme^="accessible"] h3 {
+    letter-spacing: 0.05em;
+    /* Better readability */
 }
 
 * {
@@ -184,6 +210,8 @@ body {
     color: var(--text-muted);
     margin-bottom: 8px;
     display: block;
+    padding-right: 40px;
+    /* Space for favorite button */
 }
 
 .card-title {
@@ -192,6 +220,8 @@ body {
     margin-bottom: 8px;
     line-height: 1.4;
     color: var(--text-color);
+    padding-right: 40px;
+    /* Space for favorite button */
 }
 
 .card-summary {
@@ -279,12 +309,31 @@ body {
     padding: 0 10px;
     box-shadow: var(--shadow);
     flex-shrink: 0;
+    position: relative;
 }
 
 .detail-header-title {
     font-weight: 600;
     font-size: 1rem;
     color: var(--text-color);
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+}
+
+.detail-actions {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+    margin-left: auto;
+    /* Push explicit right */
+}
+
+/* Ensure close button doesn't shrink */
+.close-detail {
+    z-index: 2;
+    /* Ensure clicks */
 }
 
 .detail-content {
@@ -445,6 +494,11 @@ body {
     border: 2px solid black;
 }
 
+.theme-preview.accessible.dark {
+    background-color: #000000;
+    border: 2px solid white;
+}
+
 /* Desktop Responsiveness */
 @media (min-width: 768px) {
 
@@ -587,7 +641,6 @@ body {
     max-width: 500px;
     border-radius: 20px;
 }
-}
 
 /* Search Styles */
 .search-container {
@@ -610,7 +663,8 @@ body {
     border: none;
     background-color: transparent;
     color: var(--text-color);
-    font-size: 1.1rem;
+    font-size: 16px;
+    /* Prevent iOS zoom */
     font-family: var(--font-family);
     outline: none;
 }
@@ -622,9 +676,11 @@ body {
 .search-btn {
     padding: 12px 24px;
     border-radius: 12px;
-    border: none;
+    border: 2px solid transparent;
+    /* Invisible border for layout stability */
     background-color: var(--primary-color);
-    color: white;
+    color: #FFFFFF;
+    /* Default white text */
     font-weight: 600;
     cursor: pointer;
     font-family: var(--font-family);
@@ -635,6 +691,18 @@ body {
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
+/* Accessible Mode Overrides */
+[data-theme="accessible-light"] .search-btn {
+    border: 2px solid black;
+    color: white;
+}
+
+[data-theme="accessible-dark"] .search-btn {
+    border: 2px solid white;
+    color: black;
+    /* Black text on Yellow background */
+}
+
 .search-btn:hover {
     transform: translateY(-1px);
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
@@ -643,4 +711,166 @@ body {
 
 .search-btn:active {
     transform: translateY(0);
+}
+
+/* Favorites Styles */
+.favorite-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: rgba(255, 255, 255, 0.9);
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    cursor: pointer;
+    z-index: 10;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+    transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.news-card {
+    position: relative;
+    /* Ensure relative positioning for absolute child */
+}
+
+.favorite-btn:hover {
+    transform: scale(1.1);
+}
+
+.favorite-btn:active {
+    transform: scale(0.9);
+}
+
+.favorite-btn .material-icons-round {
+    color: #ccc;
+    font-size: 24px;
+    transition: color 0.3s;
+}
+
+.favorite-btn.active .material-icons-round {
+    color: var(--primary-color);
+}
+
+/* Detail View Favorite Button */
+.detail-actions .favorite-btn {
+    position: static;
+    background: none;
+    box-shadow: none;
+    width: auto;
+    height: auto;
+    margin-right: 0;
+    /* Gap handled by parent */
+    margin-left: 5px;
+}
+
+.detail-actions .favorite-btn:hover {
+    transform: none;
+    /* No scale in header */
+    background-color: rgba(0, 0, 0, 0.05);
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+}
+
+/* Splash Screen */
+#splash-screen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: var(--card-bg);
+    z-index: 9999;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: opacity 0.5s ease-out, visibility 0.5s;
+}
+
+#splash-screen.fade-out {
+    opacity: 0;
+    visibility: hidden;
+}
+
+.splash-content {
+    text-align: center;
+    animation: fadeIn 0.8s ease-out;
+}
+
+.splash-icon {
+    font-size: 160px !important;
+    /* Override logo-icon size */
+    width: 120px;
+    height: 120px;
+    margin-bottom: 20px;
+    animation: pulse 2s infinite ease-in-out;
+}
+
+.splash-title {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--text-color);
+    margin-bottom: 30px;
+}
+
+.splash-loader {
+    width: 40px;
+    height: 40px;
+    border: 3px solid rgba(0, 0, 0, 0.1);
+    border-top-color: var(--primary-color);
+    border-radius: 50%;
+    margin: 0 auto;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes pulse {
+    0% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.1);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Enhanced Animations */
+.nav-item {
+    transition: color 0.3s, transform 0.2s;
+}
+
+.nav-item:active {
+    transform: scale(0.95);
+}
+
+.icon-button:hover {
+    transform: rotate(15deg);
+    transition: transform 0.3s;
+}
+
+.page-btn {
+    transition: all 0.2s, transform 0.1s;
+}
+
+.page-btn:active {
+    transform: scale(0.95);
 }

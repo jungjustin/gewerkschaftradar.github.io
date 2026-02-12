@@ -1,14 +1,11 @@
-const CACHE_NAME = 'gewrad-v1';
+const CACHE_NAME = 'gewrad-v2';
 const ASSETS = [
     './',
     './index.html',
     './style.css',
     './app.js',
     './icon-192.png',
-    './icon-512.png',
-    './proxy.php',
-    'https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap',
-    'https://fonts.googleapis.com/icon?family=Material+Icons+Round'
+    './icon-512.png'
 ];
 
 self.addEventListener('install', (event) => {

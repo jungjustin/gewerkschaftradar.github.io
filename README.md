@@ -10,17 +10,6 @@ Gewerkschaft Radar ist eine moderne, responsive Web-App, die aktuelle Nachrichte
 - **In-App Lesen**: Artikel können direkt in der App gelesen werden.
 - **Datenschutzfreundlich**: Transparenter Hinweis auf genutzte Dienste (Google Fonts, Local Storage).
 
-## Installation
-
-Da die App RSS-Feeds von externen Quellen lädt, wird ein lokaler Server benötigt (um CORS-Richtlinien mittels PHP-Proxy zu umgehen).
-
-1. Klone das Repository oder lade den Ordner herunter.
-2. Öffne ein Terminal im Projektordner.
-3. Starte den PHP-Server:
-   ```bash
-   php -S localhost:8000
-   ```
-4. Öffne `http://localhost:8000` in deinem Browser.
 
 ## Technologien
 

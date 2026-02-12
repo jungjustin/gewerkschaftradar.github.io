@@ -3,11 +3,12 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Gewerkschaft Radar</title>
     <link rel="stylesheet" href="style.css">
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="icon" type="image/png" href="icon-192.png">
     <!-- Google Fonts for modern typography -->
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
     <!-- Material Icons -->
@@ -15,6 +16,15 @@
 </head>
 
 <body>
+
+    <!-- Splash Screen -->
+    <div id="splash-screen">
+        <div class="splash-content">
+            <img src="icon-512.png" alt="Gewerkschaft Radar Logo" class="splash-icon">
+            <h1 class="splash-title">Gewerkschaft Radar</h1>
+            <div class="splash-loader"></div>
+        </div>
+    </div>
 
     <header class="app-header">
         <div class="logo-container">
@@ -38,6 +48,10 @@
         <button class="nav-item" data-feed="tarif" onclick="switchTab('tarif')">
             <span class="material-icons-round">trending_up</span>
             <span>Tarif</span>
+        </button>
+        <button class="nav-item" data-feed="favorites" onclick="switchTab('favorites')">
+            <span class="material-icons-round">favorite</span>
+            <span>Favoriten</span>
         </button>
         <button class="nav-item" data-feed="search" onclick="switchTab('search')">
             <span class="material-icons-round">search</span>
@@ -63,9 +77,11 @@
                 <span class="material-icons-round">close</span>
             </button>
             <span class="detail-header-title">Artikel</span>
-            <button class="icon-button share-detail" aria-label="Teilen">
-                <span class="material-icons-round">share</span>
-            </button>
+            <div class="detail-actions">
+                <button class="icon-button share-detail" aria-label="Teilen">
+                    <span class="material-icons-round">share</span>
+                </button>
+            </div>
         </header>
         <div class="detail-content">
             <!-- Dynamic Content -->
@@ -106,9 +122,15 @@
                         Dunkel
                     </label>
                     <label class="theme-option">
-                        <input type="radio" name="theme" value="accessible" onchange="setTheme('accessible')">
+                        <input type="radio" name="theme" value="accessible-light"
+                            onchange="setTheme('accessible-light')">
                         <span class="theme-preview accessible"></span>
-                        Barrierefrei
+                        Barrierefrei (Hell)
+                    </label>
+                    <label class="theme-option">
+                        <input type="radio" name="theme" value="accessible-dark" onchange="setTheme('accessible-dark')">
+                        <span class="theme-preview accessible dark"></span>
+                        Barrierefrei (Dunkel)
                     </label>
                 </div>
             </div>
